@@ -149,7 +149,7 @@ const Register = () => {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${config.endpoint}/api/v1/auth/register`, {
+      const response = await axios.post(`${config.endpoint}/auth/register`, {
         username: formData.username,
         password: formData.password,
         
