@@ -1,4 +1,3 @@
-/* TODO: CRIO_TASK_MODULE_REGISTER - For screens of min width 768px, display the form content to the right end of the screen */
 .content {
   background-image: url("../assets/hero_image.png");
   background-position: center;
@@ -8,7 +7,6 @@
   justify-content: center;
   align-items: center;
   height: 70vh;
-  
 }
 
 .form {
@@ -30,7 +28,7 @@
 }
 
 .link {
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   color: #45c09f;
 }

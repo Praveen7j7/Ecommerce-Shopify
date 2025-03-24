@@ -1,4 +1,7 @@
+import { Route, Switch, BrowserRouter as Router } from "react-router-dom";
 import Register from "./components/Register";
+import Login from "./components/Login";
+import Products from "./components/Products";
 import ipConfig from "./ipConfig.json";
 
 export const config = {
@@ -7,9 +10,15 @@ export const config = {
 
 function App() {
   return (
-    <div className="App">
-          <Register/>
-    </div>
+    <Router>
+      <div className="App">
+        <Switch>
+          <Route exact path="/" component={Products} />
+          <Route path="/register" component={Register} />
+          <Route path="/login" component={Login} />
+        </Switch>
+      </div>
+    </Router>
   );
 }
 
