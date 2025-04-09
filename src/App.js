@@ -6,6 +6,7 @@ import ipConfig from "./ipConfig.json";
 
 export const config = {
   endpoint: `http://${ipConfig.workspaceIp}:8082/api/v1`,
+
 };
 
 function App() {
@@ -16,10 +17,13 @@ function App() {
           <Route exact path="/" component={Products} />
           <Route path="/register" component={Register} />
           <Route path="/login" component={Login} />
+          //To be done very efficiently
+    <Register />
         </Switch>
       </div>
     </Router>
-  );
+    
+  )
 }
 
 export default App;
