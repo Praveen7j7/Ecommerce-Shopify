@@ -11,18 +11,8 @@ import React, { useEffect, useState } from "react";
 import { config } from "../App";
 import Footer from "./Footer";
 import Header from "./Header";
+import ProductCard from "./ProductCard"; // ✅ Importing ProductCard
 import "./Products.css";
-// Definition of Data Structures used
-/**
- * @typedef {Object} Product - Data on product available to buy
- * 
- * @property {string} name - The name or title of the product
- * @property {string} category - The category that the product belongs to
- * @property {number} cost - The price to buy the product
- * @property {number} rating - The aggregate rating of the product (integer out of five)
- * @property {string} image - Contains URL for the product image
- * @property {string} _id - Unique ID for the product
- */
 
 const Products = () => {
   const [products, setProducts] = useState([]);
@@ -41,8 +31,8 @@ const Products = () => {
       setProducts(response.data);
       setError("");
     } catch (e) {
-      setError("Could not fetch products. Please check backend connectivity.");
       setProducts([]);
+      setError("Could not fetch products. Please check backend connectivity.");
     } finally {
       setLoading(false);
     }
@@ -78,7 +68,6 @@ const Products = () => {
   return (
     <div>
       <Header>
-        {/* Search bar for desktop */}
         <TextField
           className="search-desktop"
           size="small"
@@ -96,7 +85,6 @@ const Products = () => {
         />
       </Header>
 
-      {/* Search bar for mobile */}
       <TextField
         className="search-mobile"
         size="small"
@@ -117,8 +105,7 @@ const Products = () => {
         <Grid item className="product-grid">
           <Box className="hero">
             <p className="hero-heading">
-              India’s <span className="hero-highlight">FASTEST DELIVERY</span>{" "}
-              to your door step
+              India’s <span className="hero-highlight">FASTEST DELIVERY</span> to your door step
             </p>
           </Box>
         </Grid>
@@ -128,6 +115,7 @@ const Products = () => {
         {loading ? (
           <Box className="loading">
             <CircularProgress />
+            <p>Loading...</p>
           </Box>
         ) : error ? (
           <Box className="no-products">
@@ -135,17 +123,10 @@ const Products = () => {
             <p>{error}</p>
           </Box>
         ) : (
-          <Grid container spacing={2}>
+          <Grid container spacing={2} className="product-grid">
             {products.map((product) => (
               <Grid item xs={6} md={3} key={product._id}>
-                {/* Replace below with your product card component */}
-                <Box className="product-card">
-                  <img src={product.image} alt={product.name} width="100%" />
-                  <p className="product-name">{product.name}</p>
-                  <p className="product-category">{product.category}</p>
-                  <p className="product-price">₹{product.cost}</p>
-                  <p className="product-rating">⭐ {product.rating}</p>
-                </Box>
+                <ProductCard product={product} />
               </Grid>
             ))}
           </Grid>
