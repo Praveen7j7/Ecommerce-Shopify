@@ -1,140 +1,84 @@
-import { Search, SentimentDissatisfied } from "@mui/icons-material";
-import {
-  CircularProgress,
-  Grid,
-  InputAdornment,
-  TextField,
-} from "@mui/material";
-import { Box } from "@mui/system";
-import axios from "axios";
 import React, { useEffect, useState } from "react";
+import { CircularProgress, Grid } from "@mui/material";
 import { config } from "../App";
-import Footer from "./Footer";
-import Header from "./Header";
-import ProductCard from "./ProductCard"; // ✅ Importing ProductCard
-import "./Products.css";
+import axios from "axios";
+import ProductCard from "./ProductCard";
+import { useSnackbar } from "notistack";
+import { generateCartItemsFrom } from "./Cart";
+import { isItemInCart } from "./Cart";
 
-const Products = () => {
-  const [products, setProducts] = useState([]);
+const Products = ({ products, setProducts, items, setItems }) => {
+  const { enqueueSnackbar } = useSnackbar();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [debounceTimeout, setDebounceTimeout] = useState(0);
 
   useEffect(() => {
-    performAPICall();
+    fetchProducts();
   }, []);
 
-  const performAPICall = async () => {
+  const fetchProducts = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(`${config.endpoint}/products`);
-      setProducts(response.data);
-      setError("");
-    } catch (e) {
-      setProducts([]);
-      setError("Could not fetch products. Please check backend connectivity.");
+      const res = await axios.get(`${config.endpoint}/products`);
+      setProducts(res.data);
+    } catch (err) {
+      enqueueSnackbar("Failed to fetch products", { variant: "error" });
     } finally {
       setLoading(false);
     }
   };
 
-  const performSearch = async (text) => {
-    if (!text) {
-      performAPICall();
+  const addToCart = async (productId, qty, product) => {
+    if (!localStorage.getItem("token")) {
+      enqueueSnackbar("Login to add an item to the Cart", { variant: "warning" });
       return;
     }
-    setLoading(true);
-    try {
-      const response = await axios.get(
-        `${config.endpoint}/products/search?value=${text}`
-      );
-      setProducts(response.data);
-      setError("");
-    } catch (e) {
-      setProducts([]);
-      setError("No products found");
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const debounceSearch = (event, timeout) => {
-    const value = event.target.value;
-    if (timeout) clearTimeout(timeout);
-    const newTimeout = setTimeout(() => performSearch(value), 500);
-    setDebounceTimeout(newTimeout);
+    if (qty === 0) {
+      const newCart = items.filter((item) => item.productId !== productId);
+      setItems(newCart);
+      return;
+    }
+
+    const alreadyInCart = isItemInCart(items, productId);
+    if (qty === 1 && alreadyInCart) {
+      enqueueSnackbar("Item already in cart. Use the cart sidebar to update quantity or remove item.", {
+        variant: "warning",
+      });
+      return;
+    }
+
+    try {
+      const res = await axios.post(
+        `${config.endpoint}/cart`,
+        { productId, qty },
+        { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
+      );
+
+      const updatedCart = generateCartItemsFrom(res.data, products);
+      setItems(updatedCart);
+    } catch (e) {
+      enqueueSnackbar("Could not update cart. Try again later.", { variant: "error" });
+    }
   };
 
   return (
-    <div>
-      <Header>
-        <TextField
-          className="search-desktop"
-          size="small"
-          fullWidth
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position="end">
-                <Search color="primary" />
-              </InputAdornment>
-            ),
-          }}
-          placeholder="Search for items/categories"
-          name="search"
-          onChange={(e) => debounceSearch(e, debounceTimeout)}
-        />
-      </Header>
-
-      <TextField
-        className="search-mobile"
-        size="small"
-        fullWidth
-        InputProps={{
-          endAdornment: (
-            <InputAdornment position="end">
-              <Search color="primary" />
-            </InputAdornment>
-          ),
-        }}
-        placeholder="Search for items/categories"
-        name="search"
-        onChange={(e) => debounceSearch(e, debounceTimeout)}
-      />
-
-      <Grid container>
-        <Grid item className="product-grid">
-          <Box className="hero">
-            <p className="hero-heading">
-              India’s <span className="hero-highlight">FASTEST DELIVERY</span> to your door step
-            </p>
-          </Box>
+    <Grid container spacing={2} mt={2}>
+      {loading ? (
+        <Grid item xs={12} display="flex" justifyContent="center">
+          <CircularProgress />
         </Grid>
-      </Grid>
-
-      <Box className="content">
-        {loading ? (
-          <Box className="loading">
-            <CircularProgress />
-            <p>Loading...</p>
-          </Box>
-        ) : error ? (
-          <Box className="no-products">
-            <SentimentDissatisfied />
-            <p>{error}</p>
-          </Box>
-        ) : (
-          <Grid container spacing={2} className="product-grid">
-            {products.map((product) => (
-              <Grid item xs={6} md={3} key={product._id}>
-                <ProductCard product={product} />
-              </Grid>
-            ))}
+      ) : (
+        products.map((product) => (
+          <Grid item xs={12} sm={6} md={3} key={product._id}>
+            <ProductCard
+              product={product}
+              handleAddToCart={addToCart}
+              items={items}
+            />
           </Grid>
-        )}
-      </Box>
-
-      <Footer />
-    </div>
+        ))
+      )}
+    </Grid>
   );
 };
 
