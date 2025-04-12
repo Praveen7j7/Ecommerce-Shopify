@@ -2,6 +2,8 @@ import { Box } from "@mui/material";
 import ItemQuantity from "./ItemQuantity";
 import React from "react";
 
+
+
 /**
  * Returns the complete data on all products in cart by combining cart data with product data
  *

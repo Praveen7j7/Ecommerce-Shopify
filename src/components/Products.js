@@ -1,84 +1,69 @@
 import React, { useEffect, useState } from "react";
-import { CircularProgress, Grid } from "@mui/material";
-import { config } from "../App";
-import axios from "axios";
+import { Grid, Box, CircularProgress, TextField } from "@mui/material";
 import ProductCard from "./ProductCard";
-import { useSnackbar } from "notistack";
-import { generateCartItemsFrom } from "./Cart";
-import { isItemInCart } from "./Cart";
+import axios from "axios";
 
-const Products = ({ products, setProducts, items, setItems }) => {
-  const { enqueueSnackbar } = useSnackbar();
+const Products = () => {
+  const [products, setProducts] = useState([]); // ✅ initialize as empty array
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [searchText, setSearchText] = useState("");
 
   useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        const response = await axios.get("/products");
+        setProducts(response.data);
+        setFilteredProducts(response.data);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchProducts();
   }, []);
 
-  const fetchProducts = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.get(`${config.endpoint}/products`);
-      setProducts(res.data);
-    } catch (err) {
-      enqueueSnackbar("Failed to fetch products", { variant: "error" });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const addToCart = async (productId, qty, product) => {
-    if (!localStorage.getItem("token")) {
-      enqueueSnackbar("Login to add an item to the Cart", { variant: "warning" });
-      return;
-    }
-
-    if (qty === 0) {
-      const newCart = items.filter((item) => item.productId !== productId);
-      setItems(newCart);
-      return;
-    }
-
-    const alreadyInCart = isItemInCart(items, productId);
-    if (qty === 1 && alreadyInCart) {
-      enqueueSnackbar("Item already in cart. Use the cart sidebar to update quantity or remove item.", {
-        variant: "warning",
-      });
-      return;
-    }
-
-    try {
-      const res = await axios.post(
-        `${config.endpoint}/cart`,
-        { productId, qty },
-        { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
+  // Debounced search logic (basic example)
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      const result = products.filter((product) =>
+        product.name.toLowerCase().includes(searchText.toLowerCase())
       );
-
-      const updatedCart = generateCartItemsFrom(res.data, products);
-      setItems(updatedCart);
-    } catch (e) {
-      enqueueSnackbar("Could not update cart. Try again later.", { variant: "error" });
-    }
-  };
+      setFilteredProducts(result);
+    }, 500);
+    return () => clearTimeout(timeout);
+  }, [searchText, products]);
 
   return (
-    <Grid container spacing={2} mt={2}>
+    <Box p={2}>
+      <TextField
+        fullWidth
+        label="Search"
+        variant="outlined"
+        value={searchText}
+        onChange={(e) => setSearchText(e.target.value)}
+      />
+
       {loading ? (
-        <Grid item xs={12} display="flex" justifyContent="center">
+        <Box display="flex" justifyContent="center" mt={4}>
           <CircularProgress />
+        </Box>
+      ) : filteredProducts?.length > 0 ? (
+        <Grid container spacing={2} mt={2}>
+          {filteredProducts.map((product) => (
+            <Grid item xs={12} sm={6} md={3} key={product._id}>
+              <ProductCard product={product} />
+            </Grid>
+          ))}
         </Grid>
       ) : (
-        products.map((product) => (
-          <Grid item xs={12} sm={6} md={3} key={product._id}>
-            <ProductCard
-              product={product}
-              handleAddToCart={addToCart}
-              items={items}
-            />
-          </Grid>
-        ))
+        <Box textAlign="center" mt={4}>
+          No products found
+        </Box>
       )}
-    </Grid>
+    </Box>
   );
 };
 
