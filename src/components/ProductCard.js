@@ -1,15 +1,6 @@
-import { AddShoppingCartOutlined } from "@mui/icons-material";
-import {
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  CardMedia,
-  Rating,
-  Typography,
-} from "@mui/material";
 import React from "react";
-import "./ProductCard.css";
+import { Button, Card, CardActions, CardContent, CardMedia, Typography } from "@mui/material";
+import { AddShoppingCartOutlined } from "@mui/icons-material";
 
 const ProductCard = ({ product, handleAddToCart }) => {
   return (
@@ -27,14 +18,13 @@ const ProductCard = ({ product, handleAddToCart }) => {
         <Typography variant="body2" color="text.secondary">
           ₹{product.cost}
         </Typography>
-        <Rating name="read-only" value={product.rating} readOnly size="small" />
       </CardContent>
       <CardActions>
         <Button
           variant="contained"
           fullWidth
           startIcon={<AddShoppingCartOutlined />}
-          onClick={() => handleAddToCart && handleAddToCart(product)}
+          onClick={() => handleAddToCart(product)} // Trigger addToCart on button click
         >
           ADD TO CART
         </Button>

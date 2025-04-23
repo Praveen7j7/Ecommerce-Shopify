@@ -1,58 +1,47 @@
 import { CreditCard, Delete } from "@mui/icons-material";
-import {
-  Button,
-  Divider,
-  Grid,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Button, Divider, Grid, Stack, TextField, Typography } from "@mui/material";
 import { Box } from "@mui/system";
 import axios from "axios";
 import { useSnackbar } from "notistack";
 import React, { useEffect, useState } from "react";
 import { useHistory } from "react-router-dom";
 import { config } from "../App";
-import Cart, { getTotalCartValue, generateCartItemsFrom } from "./Cart";
-import "./Checkout.css";
+import Cart, { getTotalCartValue } from "./Cart";
 import Footer from "./Footer";
 import Header from "./Header";
 
-// Definition of Data Structures used
-/**
- * @typedef {Object} Product - Data on product available to buy
- *
- * @property {string} name - The name or title of the product
- * @property {string} category - The category that the product belongs to
- * @property {number} cost - The price to buy the product
- * @property {number} rating - The aggregate rating of the product (integer out of five)
- * @property {string} image - Contains URL for the product image
- * @property {string} _id - Unique ID for the product
- */
-
-/**
- * @typedef {Object} CartItem -  - Data on product added to cart
- *
- * @property {string} name - The name or title of the product in cart
- * @property {string} qty - The quantity of product added to cart
- * @property {string} category - The category that the product belongs to
- * @property {number} cost - The price to buy the product
- * @property {number} rating - The aggregate rating of the product (integer out of five)
- * @property {string} image - Contains URL for the product image
- * @property {string} productId - Unique ID for the product
- */
-
-
-
 const Checkout = () => {
+  const [cartItems, setCartItems] = useState([]); // Store cart items locally (or you can use localStorage)
+  const [shippingAddress, setShippingAddress] = useState(""); // For shipping address
+  const [paymentMethod, setPaymentMethod] = useState(""); // For payment method (wallet, credit card, etc.)
+  const { enqueueSnackbar } = useSnackbar(); // For showing snackbars
+  const history = useHistory(); // For navigating to different pages
 
+  // Load cart data from localStorage or props (based on your app structure)
+  useEffect(() => {
+    const storedCart = JSON.parse(localStorage.getItem("cart")) || [];
+    setCartItems(storedCart);
+  }, []);
 
+  // Handle "Place Order" button click
+  const handlePlaceOrder = () => {
+    // Assuming payment is via wallet for simplicity
+    if (getTotalCartValue(cartItems) > localStorage.getItem("balance")) {
+      enqueueSnackbar("Insufficient funds in wallet!", { variant: "error" });
+      return;
+    }
 
-
-
-
-
-
+    // Proceed with the order (you can integrate payment gateway API here)
+    axios.post("/checkout", { cartItems, shippingAddress, paymentMethod })
+      .then((response) => {
+        enqueueSnackbar("Order placed successfully!", { variant: "success" });
+        // Redirect to order confirmation page or reset cart
+        history.push("/order-confirmation");
+      })
+      .catch((error) => {
+        enqueueSnackbar("Failed to place the order. Please try again.", { variant: "error" });
+      });
+  };
 
   return (
     <>
@@ -63,16 +52,15 @@ const Checkout = () => {
             <Typography color="#3C3C3C" variant="h4" my="1rem">
               Shipping
             </Typography>
-            <Typography color="#3C3C3C" my="1rem">
-              Manage all the shipping addresses you want. This way you won't
-              have to enter the shipping address manually with every order.
-              Select the address you want to get your order delivered.
-            </Typography>
+            <TextField
+              fullWidth
+              label="Shipping Address"
+              variant="outlined"
+              value={shippingAddress}
+              onChange={(e) => setShippingAddress(e.target.value)}
+              sx={{ marginBottom: "1rem" }}
+            />
             <Divider />
-            <Box>
-            </Box>
-
-
             <Typography color="#3C3C3C" variant="h4" my="1rem">
               Payment
             </Typography>
@@ -80,25 +68,32 @@ const Checkout = () => {
               Payment Method
             </Typography>
             <Divider />
-
+            <TextField
+              fullWidth
+              label="Payment Method"
+              variant="outlined"
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+              sx={{ marginBottom: "1rem" }}
+            />
             <Box my="1rem">
               <Typography>Wallet</Typography>
               <Typography>
-                Pay ${getTotalCartValue(items)} of available $
+                Pay ₹{getTotalCartValue(cartItems)} of available ₹
                 {localStorage.getItem("balance")}
               </Typography>
             </Box>
-
             <Button
               startIcon={<CreditCard />}
               variant="contained"
+              onClick={handlePlaceOrder}
             >
               PLACE ORDER
             </Button>
           </Box>
         </Grid>
         <Grid item xs={12} md={3} bgcolor="#E9F5E1">
-          <Cart isReadOnly products={products} items={items} />
+          <Cart items={cartItems} isReadOnly />
         </Grid>
       </Grid>
       <Footer />

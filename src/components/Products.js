@@ -1,69 +1,63 @@
-import React, { useEffect, useState } from "react";
-import { Grid, Box, CircularProgress, TextField } from "@mui/material";
-import ProductCard from "./ProductCard";
+import React, { useState } from "react";
+import { useSnackbar } from "notistack"; // for showing the snackbars
 import axios from "axios";
+import { Button } from "@mui/material";
+import ProductCard from "./ProductCard";
+import { Cart } from "./Cart";
 
 const Products = () => {
-  const [products, setProducts] = useState([]); // ✅ initialize as empty array
-  const [filteredProducts, setFilteredProducts] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [searchText, setSearchText] = useState("");
+  const [cartItems, setCartItems] = useState([]); // Cart state to store items
+  const { enqueueSnackbar } = useSnackbar(); // For showing snackbar messages
+  const [products, setProducts] = useState([]); // State for products
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      setLoading(true);
-      try {
-        const response = await axios.get("/products");
-        setProducts(response.data);
-        setFilteredProducts(response.data);
-      } catch (error) {
+  // Add to Cart function
+  const addToCart = (product) => {
+    const existingProduct = cartItems.find(item => item.productId === product._id);
+
+    if (existingProduct) {
+      // If the product is already in the cart, show a warning message
+      enqueueSnackbar("Item already in cart. Use the cart sidebar to update quantity or remove item.", {
+        variant: "warning",
+      });
+      return;
+    }
+
+    // If the product is not in the cart, add it
+    const newItem = { ...product, qty: 1 }; // Set initial quantity to 1
+    setCartItems([...cartItems, newItem]);
+
+    // Optionally, make a POST request to the server to add the product to the cart
+    axios.post("/cart", { productId: product._id, qty: 1 })
+      .then(response => {
+        // Handle successful addition to cart (if needed)
+        console.log("Product added to cart:", response);
+      })
+      .catch(error => {
+        // Handle error
+        console.error("Error adding product to cart:", error);
+      });
+  };
+
+  // Load products data (you can replace this with the actual API call)
+  React.useEffect(() => {
+    axios.get("/products")
+      .then(response => {
+        setProducts(response.data); // Set products data
+      })
+      .catch(error => {
         console.error("Error fetching products:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProducts();
+      });
   }, []);
 
-  // Debounced search logic (basic example)
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      const result = products.filter((product) =>
-        product.name.toLowerCase().includes(searchText.toLowerCase())
-      );
-      setFilteredProducts(result);
-    }, 500);
-    return () => clearTimeout(timeout);
-  }, [searchText, products]);
-
   return (
-    <Box p={2}>
-      <TextField
-        fullWidth
-        label="Search"
-        variant="outlined"
-        value={searchText}
-        onChange={(e) => setSearchText(e.target.value)}
-      />
-
-      {loading ? (
-        <Box display="flex" justifyContent="center" mt={4}>
-          <CircularProgress />
-        </Box>
-      ) : filteredProducts?.length > 0 ? (
-        <Grid container spacing={2} mt={2}>
-          {filteredProducts.map((product) => (
-            <Grid item xs={12} sm={6} md={3} key={product._id}>
-              <ProductCard product={product} />
-            </Grid>
-          ))}
-        </Grid>
-      ) : (
-        <Box textAlign="center" mt={4}>
-          No products found
-        </Box>
-      )}
-    </Box>
+    <div>
+      <div>
+        {products.map(product => (
+          <ProductCard key={product._id} product={product} handleAddToCart={addToCart} />
+        ))}
+      </div>
+      <Cart items={cartItems} />
+    </div>
   );
 };
 
