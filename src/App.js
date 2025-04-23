@@ -17,7 +17,7 @@ function App() {
           <Route exact path="/" component={Products} />
           <Route path="/register" component={Register} />
           <Route path="/login" component={Login} />
-          //To be done very efficiently
+          
     <Register />
         </Switch>
       </div>

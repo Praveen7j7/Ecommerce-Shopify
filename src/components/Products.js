@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { useSnackbar } from "notistack"; // for showing the snackbars
 import axios from "axios";
-import { Button } from "@mui/material";
+// import { Button } from "@mui/material";
 import ProductCard from "./ProductCard";
-import { Cart } from "./Cart";
+import Cart from "./Cart"
 
 const Products = () => {
   const [cartItems, setCartItems] = useState([]); // Cart state to store items
