@@ -1,60 +1,111 @@
-import React, { useState, useEffect } from "react";
-import { useSnackbar } from "notistack";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import axios from "axios";
+import { Grid, Box, CircularProgress, Typography } from "@mui/material";
+import { useSnackbar } from "notistack";
 import ProductCard from "./ProductCard";
 import Cart from "./Cart";
-import { config } from "../App"; // Import config from App.js
-import { Grid } from "@mui/material";
+import { config } from "../App";
+import Header from "./Header";
+import SearchIcon from "@mui/icons-material/Search";
+import { TextField, InputAdornment } from "@mui/material";
 
 const Products = () => {
-  const [cartItems, setCartItems] = useState([]);
   const { enqueueSnackbar } = useSnackbar();
-  const [products, setProducts] = useState([]);
+  const [productList, setProductList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const debounceTimeout = useRef(null);
 
-  const addToCart = (product) => {
-    const existingProduct = cartItems.find(item => item.productId === product._id);
+  const fetchProducts = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await axios.get(`${config.endpoint}/products`);
+      setProductList(response.data);
+      setLoading(false);
+    } catch (e) {
+      setLoading(false);
+      setError(true);
+      enqueueSnackbar("Could not fetch products. Check that the backend is running, reachable and returns valid JSON.", { variant: "error" });
+    }
+  }, [enqueueSnackbar]);
 
-    if (existingProduct) {
-      enqueueSnackbar("Item already in cart. Use the cart sidebar to update quantity or remove item.", {
-        variant: "warning",
-      });
+  const performSearch = async (text) => {
+    if (!text) {
+      fetchProducts();
       return;
     }
+    try {
+      setLoading(true);
+      const response = await axios.get(`${config.endpoint}/products/search?value=${text}`);
+      setProductList(response.data);
+      setLoading(false);
+    } catch (e) {
+      setLoading(false);
+      setProductList([]);
+      setError(false);
+    }
+  };
 
-    const newItem = { ...product, qty: 1 };
-    setCartItems([...cartItems, newItem]);
-
-    axios.post(`${config.endpoint}/cart`, { productId: product._id, qty: 1 })
-      .then(response => {
-        console.log("Product added to cart:", response);
-      })
-      .catch(error => {
-        console.error("Error adding product to cart:", error);
-        enqueueSnackbar("Failed to add item to cart", { variant: "error" });
-      });
+  const debounceSearch = (event) => {
+    const text = event.target.value;
+    if (debounceTimeout.current) {
+      clearTimeout(debounceTimeout.current);
+    }
+    debounceTimeout.current = setTimeout(() => {
+      performSearch(text);
+    }, 500);
   };
 
   useEffect(() => {
-    axios.get(`${config.endpoint}/products`)
-      .then(response => {
-        setProducts(response.data);
-      })
-      .catch(error => {
-        console.error("Error fetching products:", error);
-        enqueueSnackbar("Could not fetch products", { variant: "error" });
-      });
-  }, [enqueueSnackbar]);
+    fetchProducts();
+  }, [fetchProducts]);
 
   return (
     <div>
-      <Grid container spacing={2} padding={2}>
-        {products.map((product) => (
-          <Grid item xs={12} sm={6} md={4} lg={3} key={product._id}>
-            <ProductCard product={product} handleAddToCart={addToCart} />
-          </Grid>
-        ))}
-      </Grid>
-      <Cart items={cartItems} />
+      <Header>
+        <TextField
+          className="search-desktop"
+          size="small"
+          fullWidth
+          placeholder="Search for items/categories"
+          onChange={debounceSearch}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <SearchIcon />
+              </InputAdornment>
+            )
+          }}
+        />
+      </Header>
+
+      {/* Hero image */}
+      <Box sx={{ width: "100%", height: "250px", backgroundImage: "url('/assets/hero-image.png')", backgroundSize: "cover", backgroundPosition: "center", marginBottom: "20px" }}>
+        {/* You can add overlay text here if needed */}
+      </Box>
+
+      {loading ? (
+        <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
+          <CircularProgress />
+          <Box marginLeft={2}>
+            <Typography variant="h6">Loading Products</Typography>
+          </Box>
+        </Box>
+      ) : error ? null : productList.length === 0 ? (
+        <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
+          <Typography variant="h6">No products found</Typography>
+        </Box>
+      ) : (
+        <Grid container spacing={2} padding={2}>
+          {productList.map((product) => (
+            <Grid item xs={12} sm={6} md={4} lg={3} key={product._id}>
+              <ProductCard product={product} handleAddToCart={() => {}} />
+            </Grid>
+          ))}
+        </Grid>
+      )}
+
+      <Cart items={[]} />
     </div>
   );
 };
