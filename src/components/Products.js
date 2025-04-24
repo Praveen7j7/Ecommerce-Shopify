@@ -8,6 +8,8 @@ import { config } from "../App";
 import Header from "./Header";
 import SearchIcon from "@mui/icons-material/Search";
 import { TextField, InputAdornment } from "@mui/material";
+import { Search } from "@mui/icons-material";
+import "./Products.css";
 
 const Products = () => {
   const { enqueueSnackbar } = useSnackbar();
@@ -67,22 +69,49 @@ const Products = () => {
           className="search-desktop"
           size="small"
           fullWidth
-          placeholder="Search for items/categories"
-          onChange={debounceSearch}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <SearchIcon />
+                <Search color="primary" />
               </InputAdornment>
-            )
+            ),
           }}
+          placeholder="Search for items/categories"
+          name="search"
+          onChange={(e) => debounceSearch(e, debounceTimeout)}
         />
       </Header>
 
+      <TextField
+        className="search-mobile"
+        size="small"
+        fullWidth
+        InputProps={{
+          endAdornment: (
+            <InputAdornment position="end">
+              <Search color="primary" />
+            </InputAdornment>
+          ),
+        }}
+        placeholder="Search for items/categories"
+        name="search"
+        onChange={(e) => debounceSearch(e, debounceTimeout)}
+      />
+
       {/* Hero image */}
-      <Box sx={{ width: "100%", height: "250px", backgroundImage: "url('/assets/hero-image.png')", backgroundSize: "cover", backgroundPosition: "center", marginBottom: "20px" }}>
+      {/* <Box sx={{ width: "100%", height: "250px", backgroundImage: "url('/assets/hero-image.png')", backgroundSize: "cover", backgroundPosition: "center", marginBottom: "20px" }}> */}
         {/* You can add overlay text here if needed */}
-      </Box>
+      {/* </Box> */}
+
+      <Grid container>
+        <Grid item className="product-grid">
+          <Box className="hero">
+            <p className="hero-heading">
+              India’s <span className="hero-highlight">FASTEST DELIVERY</span> to your door step
+            </p>
+          </Box>
+        </Grid>
+      </Grid>
 
       {loading ? (
         <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
