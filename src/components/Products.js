@@ -1,61 +1,59 @@
-import React, { useState } from "react";
-import { useSnackbar } from "notistack"; // for showing the snackbars
+import React, { useState, useEffect } from "react";
+import { useSnackbar } from "notistack";
 import axios from "axios";
-// import { Button } from "@mui/material";
 import ProductCard from "./ProductCard";
-import Cart from "./Cart"
+import Cart from "./Cart";
+import { config } from "../App"; // Import config from App.js
+import { Grid } from "@mui/material";
 
 const Products = () => {
-  const [cartItems, setCartItems] = useState([]); // Cart state to store items
-  const { enqueueSnackbar } = useSnackbar(); // For showing snackbar messages
-  const [products, setProducts] = useState([]); // State for products
+  const [cartItems, setCartItems] = useState([]);
+  const { enqueueSnackbar } = useSnackbar();
+  const [products, setProducts] = useState([]);
 
-  // Add to Cart function
   const addToCart = (product) => {
     const existingProduct = cartItems.find(item => item.productId === product._id);
 
     if (existingProduct) {
-      // If the product is already in the cart, show a warning message
       enqueueSnackbar("Item already in cart. Use the cart sidebar to update quantity or remove item.", {
         variant: "warning",
       });
       return;
     }
 
-    // If the product is not in the cart, add it
-    const newItem = { ...product, qty: 1 }; // Set initial quantity to 1
+    const newItem = { ...product, qty: 1 };
     setCartItems([...cartItems, newItem]);
 
-    // Optionally, make a POST request to the server to add the product to the cart
-    axios.post("/cart", { productId: product._id, qty: 1 })
+    axios.post(`${config.endpoint}/cart`, { productId: product._id, qty: 1 })
       .then(response => {
-        // Handle successful addition to cart (if needed)
         console.log("Product added to cart:", response);
       })
       .catch(error => {
-        // Handle error
         console.error("Error adding product to cart:", error);
+        enqueueSnackbar("Failed to add item to cart", { variant: "error" });
       });
   };
 
-  // Load products data (you can replace this with the actual API call)
-  React.useEffect(() => {
-    axios.get("/products")
+  useEffect(() => {
+    axios.get(`${config.endpoint}/products`)
       .then(response => {
-        setProducts(response.data); // Set products data
+        setProducts(response.data);
       })
       .catch(error => {
         console.error("Error fetching products:", error);
+        enqueueSnackbar("Could not fetch products", { variant: "error" });
       });
-  }, []);
+  }, [enqueueSnackbar]);
 
   return (
     <div>
-      <div>
-        {products.map(product => (
-          <ProductCard key={product._id} product={product} handleAddToCart={addToCart} />
+      <Grid container spacing={2} padding={2}>
+        {products.map((product) => (
+          <Grid item xs={12} sm={6} md={4} lg={3} key={product._id}>
+            <ProductCard product={product} handleAddToCart={addToCart} />
+          </Grid>
         ))}
-      </div>
+      </Grid>
       <Cart items={cartItems} />
     </div>
   );

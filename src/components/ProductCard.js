@@ -10,6 +10,7 @@ const ProductCard = ({ product, handleAddToCart }) => {
         image={product.image}
         alt={product.name}
         height="200"
+        sx={{ height: "100%", display: "flex", flexDirection: "column" }}
       />
       <CardContent>
         <Typography gutterBottom variant="h6" component="div">

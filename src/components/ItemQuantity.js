@@ -1,37 +1,29 @@
-// src/components/ItemQuantity.js
-
-import { AddOutlined, RemoveOutlined } from "@mui/icons-material";
-import { IconButton, Stack, Typography } from "@mui/material";
 import React from "react";
+import { Box, IconButton, Typography } from "@mui/material";
+import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
+import RemoveOutlinedIcon from "@mui/icons-material/RemoveOutlined";
 
-/**
- * Component to display and manage the quantity of a product in the cart
- *
- * @param {Object} props
- * @param {number} props.value - The current quantity value
- * @param {Function} props.handleAdd - Function to increase quantity
- * @param {Function} props.handleDelete - Function to decrease quantity
- * @param {boolean} props.isReadOnly - If true, disables controls and only shows quantity
- *
- * @returns {JSX.Element}
- */
-const ItemQuantity = ({ value, handleAdd, handleDelete, isReadOnly }) => {
-  if (isReadOnly) {
-    return (
-      <Typography>Qty: {value}</Typography>
-    );
-  }
-
+const ItemQuantity = ({ value, handleAdd, handleDelete, readOnly }) => {
   return (
-    <Stack direction="row" alignItems="center">
-      <IconButton size="small" onClick={handleDelete}>
-        <RemoveOutlined />
-      </IconButton>
-      <Typography>{value}</Typography>
-      <IconButton size="small" onClick={handleAdd}>
-        <AddOutlined />
-      </IconButton>
-    </Stack>
+    <Box display="flex" alignItems="center">
+      {!readOnly && (
+        <IconButton
+          onClick={handleDelete}
+          data-testid="RemoveOutlinedIcon"
+          size="small"
+        >
+          <RemoveOutlinedIcon />
+        </IconButton>
+      )}
+      <Typography paddingX="0.5rem" data-testid="item-qty">
+        {value}
+      </Typography>
+      {!readOnly && (
+        <IconButton onClick={handleAdd} size="small">
+          <AddOutlinedIcon />
+        </IconButton>
+      )}
+    </Box>
   );
 };
 
