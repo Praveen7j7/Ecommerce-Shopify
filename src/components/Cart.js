@@ -227,9 +227,11 @@ const Cart = ({
                         true)}
                       /> : 
                       <Box>Qty: {item.qty}</Box>}
+
                 
-                  <Box padding="0.5rem" fontWeight="700">
-                      ${item.cost}
+                  <Box display="flex" flexDirection="column" padding="0.5rem" fontWeight="700">
+                    <Typography variant="body2">${item.cost} each</Typography>
+                    <Typography variant="body2">${item.cost * item.qty} total</Typography>
                   </Box>
                   </Box>
               </Box>
@@ -321,7 +323,7 @@ const Cart = ({
                     alignSelf="center"
                     data-testid="cart-total"
                    >
-                    $0
+                    ₹0
                   </Box>
                 </Box>
                 <Box

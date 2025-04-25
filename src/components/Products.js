@@ -295,7 +295,9 @@ const Products = () => {
                             display = "flex" alignItems = "center" justifyContent = "center">
                               <ProductCard 
                                 product = {product}
-                                handleAddToCart = {()=>addToCart(token,product._id,productsCart,1)}/>
+                                handleAddToCart = {()=>addToCart(token,product._id,productsCart,1)}
+                                rating={product.rating}
+                                />
                             </Grid> 
                         )) :
                         <Box className = "loading">

@@ -19,6 +19,11 @@ const ProductCard = ({ product, handleAddToCart }) => {
         <Typography variant="body2" color="text.secondary">
           ₹{product.cost}
         </Typography>
+
+        <Typography variant="body2" color="textSecondary">
+  {"⭐".repeat(product.rating)} ({product.rating} stars)
+</Typography>
+
       </CardContent>
       <CardActions>
         <Button
