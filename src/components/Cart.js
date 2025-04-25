@@ -229,10 +229,13 @@ const Cart = ({
                       <Box>Qty: {item.qty}</Box>}
 
                 
-                  <Box display="flex" flexDirection="column" padding="0.5rem" fontWeight="700">
+                  {/* <Box display="flex" flexDirection="column" padding="0.5rem" fontWeight="700">
                     <Typography variant="body2">${item.cost}  each</Typography>
                     <Typography variant="body2">${item.cost * item.qty} total</Typography>
-                  </Box>
+                  </Box> */}
+                  <Box padding="0.5rem" fontWeight="700">
+                      ${item.cost}
+                    </Box>
                   </Box>
               </Box>
           </Box>:null }

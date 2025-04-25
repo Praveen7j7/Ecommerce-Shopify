@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Card, CardActions, CardContent, CardMedia, Typography } from "@mui/material";
+import { Button, Card, CardActions, Rating, CardContent, CardMedia, Typography } from "@mui/material";
 import { AddShoppingCartOutlined } from "@mui/icons-material";
 
 const ProductCard = ({ product, handleAddToCart }) => {
@@ -16,14 +16,18 @@ const ProductCard = ({ product, handleAddToCart }) => {
         <Typography gutterBottom variant="h6" component="div">
           {product.name}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        {/* <Typography variant="body2" color="text.secondary">
           ₹{product.cost}
-        </Typography>
+        </Typography> */}
+        <Typography variant="body2" color="textPrimary" sx={{ fontWeight: "bold" }} mb={1}>
+            ${product.cost}
+          </Typography>
 
-        <Typography variant="body2" color="textSecondary">
+        {/* <Typography variant="body2" color="textSecondary">
   {"⭐".repeat(product.rating)} ({product.rating} stars)
-</Typography>
+</Typography> */}
 
+<Rating name="read-only" value={product.rating} readOnly  />
       </CardContent>
       <CardActions>
         <Button
