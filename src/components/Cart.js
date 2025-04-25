@@ -230,7 +230,7 @@ const Cart = ({
 
                 
                   <Box display="flex" flexDirection="column" padding="0.5rem" fontWeight="700">
-                    <Typography variant="body2">${item.cost} each</Typography>
+                    <Typography variant="body2">${item.cost}  each</Typography>
                     <Typography variant="body2">${item.cost * item.qty} total</Typography>
                   </Box>
                   </Box>
